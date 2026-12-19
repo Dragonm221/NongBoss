@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ก๋วยเตี๋ยวซิ่ง - สด เร็ว แรง แซ่บถึงใจ</title>
+  
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- AOS Animation CSS -->
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+
+    /* 1. อนิเมชั่นเรือซิ่งขยับโต้คลื่น */
+    @keyframes boatRacing {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      25% { transform: translateY(-6px) rotate(-1.5deg); }
+      50% { transform: translateY(0px) rotate(0.5deg); }
+      75% { transform: translateY(5px) rotate(1.5deg); }
+    }
+    .boat-svg-anim {
+      animation: boatRacing 3.5s ease-in-out infinite;
+    }
+
+    /* 2. อนิเมชั่นควันก๋วยเตี๋ยวลอยขึ้น */
+    @keyframes steamRise {
+      0% { stroke-dashoffset: 0; opacity: 0.3; transform: translateY(5px); }
+      50% { opacity: 0.9; }
+      100% { stroke-dashoffset: 20; opacity: 0; transform: translateY(-12px); }
+    }
+    .steam-1 { animation: steamRise 2.2s infinite ease-in-out; }
+    .steam-2 { animation: steamRise 2.2s infinite ease-in-out 0.6s; }
+    .steam-3 { animation: steamRise 2.2s infinite ease-in-out 1.2s; }
+
+    /* 3. เอฟเฟกต์ Hover การ์ดเด้งและเรืองแสง */
+    .feature-card, .menu-card, .contact-card {
+      transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+    }
+    .feature-card:hover, .menu-card:hover {
+      transform: translateY(-10px) scale(1.02);
+      box-shadow: 0 15px 30px rgba(255, 183, 3, 0.2) !important;
+      border-color: #FFB703 !important;
+    }
+    .contact-card:hover {
+      transform: translateX(6px);
+      border-color: #FFB703 !important;
+      box-shadow: 0 8px 20px rgba(230, 57, 70, 0.25);
+    }
+
+    /* 4. อนิเมชั่นไอคอนจุดเด่นหมุน/ขยับตอนชี้ */
+    .feature-card:hover .feature-icon i {
+      transform: scale(1.25) rotate(10deg);
+      transition: transform 0.3s ease;
+    }
+    .feature-icon i {
+      transition: transform 0.3s ease;
+    }
+
+    /* 5. แพ็กเกจขายดีเรืองแสงจังหวะหัวใจเต้น */
+    @keyframes pulseBestSeller {
+      0% { box-shadow: 0 0 0 0 rgba(255, 183, 3, 0.5); }
+      70% { box-shadow: 0 0 0 14px rgba(255, 183, 3, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 183, 3, 0); }
+    }
+    .bestseller-glow {
+      animation: pulseBestSeller 2.5s infinite;
+    }
+
+    /* 6. เอฟเฟกต์ปุ่มกดซิ่ง (แสงวิ่งผ่านปุ่ม) */
+    .btn-racing-primary {
+      position: relative;
+      overflow: hidden;
+      transition: all 0.25s ease;
+    }
+    .btn-racing-primary:active {
+      transform: scale(0.95);
+    }
+
+    /* 7. อนิเมชั่นตะกร้าสั่นเวลากดเพิ่มของ */
+    @keyframes cartShake {
+      0%, 100% { transform: scale(1) rotate(0); }
+      25% { transform: scale(1.15) rotate(-8deg); }
+      50% { transform: scale(1.15) rotate(8deg); }
+      75% { transform: scale(1.1) rotate(-4deg); }
+    }
+    .cart-shake {
+      animation: cartShake 0.45s ease-in-out;
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar navbar-expand-lg navbar-dark navbar-custom sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="#home">
+        <i class="fa-solid fa-bolt me-2 text-warning fa-beat-fade"></i>ก๋วยเตี๋ยวซิ่ง
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto align-items-center">
+          <li class="nav-item"><a class="nav-link" href="#home">หน้าหลัก</a></li>
+          <li class="nav-item"><a class="nav-link" href="#features">จุดเด่น</a></li>
+          <li class="nav-item"><a class="nav-link" href="#pricelist">ตารางราคา</a></li>
+          <li class="nav-item"><a class="nav-link" href="#menu">เมนูสั่งซิ่ง</a></li>
+          <li class="nav-item"><a class="nav-link" href="#contact">ติดต่อเรา</a></li>
+          <li class="nav-item ms-lg-2">
+            <a class="nav-link btn btn-racing-outline px-3 py-1" href="about.html">
+              <i class="fa-solid fa-users me-1"></i> ทีมงานผู้พัฒนา
+            </a>
+          </li>
+          <li class="nav-item ms-lg-2">
+            <button id="cartNavBtn" class="btn btn-racing-primary position-relative" data-bs-toggle="modal" data-bs-target="#cartModal">
+              <i class="fa-solid fa-cart-shopping me-1"></i> ตะกร้าซิ่ง
+              <span id="cartBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-warning text-dark">0</span>
+            </button>
+          </li>
+          <li class="nav-item ms-lg-2">
+            <a class="nav-link btn btn-outline-warning px-3 py-1 rounded-pill" href="track.html">
+              <i class="fa-solid fa-motorcycle me-1"></i> เช็กสถานะ
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <section id="home" class="hero-section overflow-hidden">
+    <div class="container">
+      <div class="row align-items-center">
+        <div class="col-lg-6 mb-4 mb-lg-0" data-aos="fade-right" data-aos-duration="900">
+          <span class="racing-badge">
+            <i class="fa-solid fa-fire text-warning fa-bounce me-1"></i> สปีดความอร่อย 24/7
+          </span>
+          <h1 class="hero-title mb-2">ก๋วยเตี๋ยวเรือซิ่ง</h1>
+          <div class="hero-subtitle mb-3">เข้มข้น จัดจ้าน สั่งปุ๊บ บึ่งส่งปั๊บ!</div>
+          <p class="text-secondary fs-5 mb-4">
+            จัดเต็มความอร่อยด้วยซุปเด็ด 4 สูตร (น้ำตก, น้ำใส, ต้มยำ, เย็นตาโฟ) 
+            เลือกจับคู่กับ 5 เส้นยอดฮิต พร้อมระบบจัดส่งด่วนติดเทอร์โบถึงหน้าบ้านคุณ
+          </p>
+          <div class="d-flex flex-wrap gap-3">
+            <a href="#menu" class="btn btn-racing-primary btn-lg">
+              <i class="fa-solid fa-utensils me-2"></i>สั่งก๋วยเตี๋ยวซิ่ง
+            </a>
+            <a href="menu.pdf" download="menu.pdf" class="btn btn-racing-outline btn-lg">
+              <i class="fa-solid fa-file-pdf me-2"></i>ดาวน์โหลดเมนู (PDF)
+            </a>
+          </div>
+        </div>
+        <div class="col-lg-6 text-center" data-aos="zoom-in-left" data-aos-duration="900">
+          <div class="position-relative">
+            <div class="position-relative d-inline-block boat-svg-anim">
+  <!-- รูปก๋วยเตี๋ยวเข้มข้นความละเอียดสูง -->
+  <img src="https://images.unsplash.com/photo-1555126634-323283e090fa?auto=format&fit=crop&w=900&q=85" 
+       alt="ก๋วยเตี๋ยวเรือซิ่ง" 
+       class="img-fluid rounded-4 shadow-lg border border-2 border-warning" 
+       style="max-height: 360px; width: 100%; object-fit: cover; box-shadow: 0 15px 35px rgba(230, 57, 70, 0.35) !important;">
+  
+  <!-- ป้าย Badge มุมขวาบน -->
+  <div class="position-absolute top-0 end-0 mt-3 me-3 px-3 py-1 rounded-pill bg-danger text-white fw-bold shadow-sm small">
+    <i class="fa-solid fa-fire-flame-curved me-1"></i> ซุปเข้มข้น 100%
+  </div>
+
+  <!-- ป้ายแคปชั่นด้านล่าง -->
+  <div class="position-absolute bottom-0 start-50 translate-middle-x mb-3 px-4 py-2 rounded-pill bg-dark bg-opacity-75 border border-warning text-warning fw-bold shadow text-nowrap" style="backdrop-filter: blur(5px);">
+    🏎️ เรือซิ่งสายตรงความอร่อย 🍜
+  </div>
+</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="py-5 overflow-hidden">
+    <div class="container py-4">
+      <div class="text-center mb-5" data-aos="fade-up">
+        <span class="racing-badge">WHY CHOOSE US</span>
+        <h2 class="fw-bold fs-1">จุดเด่นความแรงของ <span class="text-warning">ก๋วยเตี๋ยวซิ่ง</span></h2>
+        <p class="text-secondary">ทำไมสายกินถึงต้องเลือกสั่งก๋วยเตี๋ยวเรือกับเรา</p>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-lg-4 col-md-12" data-aos="fade-up" data-aos-delay="100">
+          <div class="feature-card text-center h-100">
+            <div class="feature-icon text-danger">
+              <i class="fa-solid fa-gauge-high"></i>
+            </div>
+            <h3 class="h4 fw-bold mb-3">จัดส่งด่วนติดเทอร์โบ</h3>
+            <p class="text-secondary mb-0">
+              ระบบอัลกอริทึมกระจายออเดอร์ให้เรือซิ่งเดลิเวอรี่ที่ใกล้คุณที่สุด ปรับเส้นทางหลบรถติด ส่งร้อนถึงมือภายใน 15 นาที!
+            </p>
+          </div>
+        </div>
+        <div class="col-lg-4 col-md-12" data-aos="fade-up" data-aos-delay="200">
+          <div class="feature-card text-center h-100">
+            <div class="feature-icon text-warning">
+              <i class="fa-solid fa-bowl-food"></i>
+            </div>
+            <h3 class="h4 fw-bold mb-3">4 น้ำซุป 5 เส้น มิกซ์ได้ตามใจ</h3>
+            <p class="text-secondary mb-0">
+              ไม่ว่าจะซุปน้ำตกเข้มข้น น้ำใสเช็งๆ ต้มยำแซ่บจี๊ด หรือเย็นตาโฟทรงเครื่อง ปรับแมตช์กับเส้นโปรดได้ตามสไตล์คุณ
+            </p>
+          </div>
+        </div>
+        <div class="col-lg-4 col-md-12" data-aos="fade-up" data-aos-delay="300">
+          <div class="feature-card text-center h-100">
+            <div class="feature-icon text-success">
+              <i class="fa-solid fa-box-open"></i>
+            </div>
+            <h3 class="h4 fw-bold mb-3">ชามเกราะกันความเย็น</h3>
+            <p class="text-secondary mb-0">
+              แพ็กเกจจิ้งนวัตกรรมแยกเส้น น้ำ และเครื่องปรุงในชามฉนวนความร้อน คงความร้อนฉ่าและความสดใหม่เหมือนกินที่ท่าเรือ
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PRICE LIST SECTION ================= -->
+  <section id="pricelist" class="py-5 border-top border-secondary overflow-hidden">
+    <div class="container py-4">
+      <div class="text-center mb-5" data-aos="fade-up">
+        <span class="racing-badge">PRICE LIST & PACKAGES</span>
+        <h2 class="fw-bold fs-1">ตารางราคา & <span class="text-warning">แพ็กเกจความซิ่ง</span></h2>
+        <p class="text-secondary">เปรียบเทียบความคุ้มค่า เลือกเซ็ตความอร่อยที่ตอบโจทย์ความหิวของคุณ</p>
+      </div>
+
+      <div class="row g-4 align-items-center">
+        <!-- แพ็กเกจ 1: Basic -->
+        <div class="col-lg-4 col-md-6" data-aos="fade-right" data-aos-delay="100">
+          <div class="menu-card p-4 text-center h-100 d-flex flex-column justify-content-between">
+            <div>
+              <span class="badge bg-secondary mb-2 px-3 py-2">BASIC SPEED</span>
+              <h3 class="h4 fw-bold text-light">ซิ่งเดี่ยวอิ่มไว</h3>
+              <div class="display-5 fw-bold text-warning my-3">฿55 <small class="fs-6 text-secondary fw-normal">/ ชาม</small></div>
+              <p class="text-secondary small mb-4">เหมาะสำหรับมื้อด่วน อร่อยเข้มข้นครบเครื่องเรื่องก๋วยเตี๋ยวเรือ</p>
+              <ul class="list-unstyled text-start text-light small mb-4">
+                <li class="mb-2"><i class="fa-solid fa-check text-success me-2"></i>ชุดหมูซิ่งจัดเต็ม (หมูนุ่ม, ตับ, ลูกชิ้น)</li>
+                <li class="mb-2"><i class="fa-solid fa-check text-success me-2"></i>เลือกน้ำซุปได้ 4 สูตร & เส้น 5 ชนิด</li>
+                <li class="mb-2"><i class="fa-solid fa-check text-success me-2"></i>ชามเกราะฉนวนเก็บความร้อน</li>
+                <li class="mb-2 text-secondary"><i class="fa-solid fa-xmark me-2"></i>ไม่รวมเครื่องเคียงและขนมหวาน</li>
+              </ul>
+            </div>
+            <a href="#menu" class="btn btn-racing-outline w-100">เลือกสั่งแบบเดี่ยว</a>
+          </div>
+        </div>
+
+        <!-- แพ็กเกจ 2: Standard (Best Seller) -->
+        <div class="col-lg-4 col-md-6" data-aos="zoom-in" data-aos-delay="200">
+          <div class="menu-card p-4 text-center h-100 d-flex flex-column justify-content-between border-warning position-relative bestseller-glow">
+            <div>
+              <span class="badge bg-warning text-dark fw-bold mb-2 px-3 py-2">🔥 ขายดีที่สุด (STANDARD)</span>
+              <h3 class="h4 fw-bold text-light">ริบอายเทอร์โบเซ็ต</h3>
+              <div class="display-5 fw-bold text-warning my-3">฿89 <small class="fs-6 text-secondary fw-normal">/ ชาม</small></div>
+              <p class="text-secondary small mb-4">อัปเกรดความฟินด้วยเนื้อริบอายเกรดพรีเมียมสไลซ์บางนุ่มละลายในปาก</p>
+              <ul class="list-unstyled text-start text-light small mb-4">
+                <li class="mb-2"><i class="fa-solid fa-check text-warning me-2"></i>เนื้อริบอายสไลซ์ & ลูกชิ้นเนื้อพรีเมียม</li>
+                <li class="mb-2"><i class="fa-solid fa-check text-warning me-2"></i>เลือกน้ำซุปได้ 4 สูตร & เส้น 5 ชนิด</li>
+                <li class="mb-2"><i class="fa-solid fa-check text-warning me-2"></i>ชามเกราะฉนวนเก็บความร้อน</li>
+                <li class="mb-2"><i class="fa-solid fa-bolt text-warning me-2"></i>ส่งด่วนพิเศษ Priority คิวแรก!</li>
+              </ul>
+            </div>
+            <a href="#menu" class="btn btn-racing-primary w-100">เลือกสั่งชุดริบอาย</a>
+          </div>
+        </div>
+
+        <!-- แพ็กเกจ 3: Premium Party -->
+        <div class="col-lg-4 col-md-12" data-aos="fade-left" data-aos-delay="300">
+          <div class="menu-card p-4 text-center h-100 d-flex flex-column justify-content-between">
+            <div>
+              <span class="badge bg-danger mb-2 px-3 py-2">PREMIUM COMBO</span>
+              <h3 class="h4 fw-bold text-light">คอมโบซิ่งยกแก๊ง</h3>
+              <div class="display-5 fw-bold text-warning my-3">฿179 <small class="fs-6 text-secondary fw-normal">/ เซ็ต</small></div>
+              <p class="text-secondary small mb-4">จัดเต็มครบทั้งก๋วยเตี๋ยวและกองทัพเครื่องเคียง คุ้มค่าสำหรับทานคู่หรือปาร์ตี้</p>
+              <ul class="list-unstyled text-start text-light small mb-4">
+                <li class="mb-2"><i class="fa-solid fa-check text-success me-2"></i>ก๋วยเตี๋ยวชุดหมูซิ่ง + ชุดเนื้อริบอาย (2 ชาม)</li>
+                <li class="mb-2"><i class="fa-solid fa-check text-success me-2"></i>เครื่องเคียงซิ่ง 3 อย่าง (แคบหมู, เกี๊ยว, กากเจียว)</li>
+                <li class="mb-2"><i class="fa-solid fa-check text-success me-2"></i>ขนมถ้วยโบราณ 2 ถ้วย</li>
+                <li class="mb-2"><i class="fa-solid fa-truck-fast text-success me-2"></i>ฟรี! ค่าจัดส่งด่วนเทอร์โบ</li>
+              </ul>
+            </div>
+            <button class="btn btn-racing-outline w-100" onclick="addSideToCart('เซ็ตคอมโบซิ่งยกแก๊ง (2 ชาม + เครื่องเคียงครบ)', 179); triggerCartEffect('เซ็ตคอมโบซิ่งยกแก๊ง');">
+              <i class="fa-solid fa-cart-plus me-1"></i>สั่งเซ็ตคอมโบ (฿179)
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="menu" class="py-5 bg-dark border-top border-bottom border-secondary overflow-hidden">
+    <div class="container py-4">
+      <div class="text-center mb-5" data-aos="fade-up">
+        <span class="racing-badge bg-warning text-dark">CUSTOM MENU & ORDER</span>
+        <h2 class="fw-bold fs-1">สั่งก๋วยเตี๋ยวซิ่ง & เครื่องเคียงในสไตล์คุณ</h2>
+        <p class="text-secondary">เลือกเมนูก๋วยเตี๋ยวซิ่ง เครื่องเคียงทานเล่น และขนมถ้วย แล้วใส่ตะกร้าได้ทันที</p>
+      </div>
+
+      <div class="row g-4 justify-content-center mb-5">
+        <div class="col-md-6 col-lg-6" data-aos="fade-up" data-aos-delay="100">
+          <div class="menu-card h-100 p-4 d-flex flex-column justify-content-between">
+            <div>
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <h3 class="h5 fw-bold text-light mb-0">ชุดหมูซิ่งจัดเต็ม</h3>
+                <span class="badge bg-danger fs-6">฿55</span>
+              </div>
+              <p class="text-secondary small mb-3">หมูนุ่ม ตับสด ลูกชิ้นหมูแท้ และผักบุ้งกวางตุ้งกรอบ</p>
+              
+              <div class="row g-2 mb-3">
+                <div class="col-6">
+                  <label class="form-label text-warning small fw-bold mb-1"><i class="fa-solid fa-fill-drip me-1"></i>น้ำซุป:</label>
+                  <select class="form-select form-select-sm bg-dark text-light border-secondary" id="soupSelect1">
+                    <option value="น้ำตก">น้ำตกเข้มข้น</option>
+                    <option value="น้ำใส">น้ำใสเช็งๆ</option>
+                    <option value="ต้มยำ">ต้มยำแซ่บจี๊ด</option>
+                    <option value="เย็นตาโฟ">เย็นตาโฟทรงเครื่อง</option>
+                  </select>
+                </div>
+                <div class="col-6">
+                  <label class="form-label text-warning small fw-bold mb-1"><i class="fa-solid fa-wheat-awn me-1"></i>เส้น:</label>
+                  <select class="form-select form-select-sm bg-dark text-light border-secondary" id="noodleSelect1">
+                    <option value="เส้นเล็ก">เส้นเล็ก</option>
+                    <option value="เส้นใหญ่">เส้นใหญ่</option>
+                    <option value="หมี่เหลือง">หมี่เหลือง</option>
+                    <option value="เส้นหมี่ (หมี่ขาว)">เส้นหมี่ (หมี่ขาว)</option>
+                    <option value="เส้นมาม่า">เส้นมาม่า</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-3 border-top border-secondary">
+              <button class="btn btn-racing-primary w-100" onclick="addCustomToCart('ชุดหมูซิ่งจัดเต็ม', 55, 'soupSelect1', 'noodleSelect1'); triggerCartEffect('ชุดหมูซิ่งจัดเต็ม');">
+                <i class="fa-solid fa-plus me-1"></i>สั่งชามนี้ (฿55)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-6" data-aos="fade-up" data-aos-delay="200">
+          <div class="menu-card h-100 p-4 d-flex flex-column justify-content-between border-warning">
+            <div>
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <h3 class="h5 fw-bold text-light mb-0">ชุดเนื้อริบอายเทอร์โบ</h3>
+                <span class="badge bg-warning text-dark fs-6">฿89</span>
+              </div>
+              <p class="text-secondary small mb-3">เนื้อริบอายสไลซ์บางนุ่มละลายในปาก และลูกชิ้นเนื้อพรีเมียม</p>
+
+              <div class="row g-2 mb-3">
+                <div class="col-6">
+                  <label class="form-label text-warning small fw-bold mb-1"><i class="fa-solid fa-fill-drip me-1"></i>น้ำซุป:</label>
+                  <select class="form-select form-select-sm bg-dark text-light border-secondary" id="soupSelect2">
+                    <option value="น้ำตก">น้ำตกเข้มข้น</option>
+                    <option value="น้ำใส">น้ำใสเช็งๆ</option>
+                    <option value="ต้มยำ">ต้มยำแซ่บจี๊ด</option>
+                    <option value="เย็นตาโฟ">เย็นตาโฟทรงเครื่อง</option>
+                  </select>
+                </div>
+                <div class="col-6">
+                  <label class="form-label text-warning small fw-bold mb-1"><i class="fa-solid fa-wheat-awn me-1"></i>เส้น:</label>
+                  <select class="form-select form-select-sm bg-dark text-light border-secondary" id="noodleSelect2">
+                    <option value="เส้นเล็ก">เส้นเล็ก</option>
+                    <option value="เส้นใหญ่">เส้นใหญ่</option>
+                    <option value="หมี่เหลือง">หมี่เหลือง</option>
+                    <option value="เส้นหมี่ (หมี่ขาว)">เส้นหมี่ (หมี่ขาว)</option>
+                    <option value="เส้นมาม่า">เส้นมาม่า</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-3 border-top border-secondary">
+              <button class="btn btn-racing-primary w-100" onclick="addCustomToCart('ชุดเนื้อริบอายเทอร์โบ', 89, 'soupSelect2', 'noodleSelect2'); triggerCartEffect('ชุดเนื้อริบอายเทอร์โบ');">
+                <i class="fa-solid fa-plus me-1"></i>สั่งชามนี้ (฿89)
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center mb-4" data-aos="fade-up">
+        <h3 class="h4 fw-bold text-warning"><i class="fa-solid fa-bowl-rice me-2"></i>เครื่องเคียงซิ่ง & ขนมหวาน (ถุง/ถ้วยละ 10 บาท)</h3>
+        <p class="text-secondary small">เพิ่มความฟิน ทานคู่กับก๋วยเตี๋ยวเรือซิ่ง</p>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-6 col-md-4 col-lg-2-4" data-aos="zoom-in" data-aos-delay="50">
+          <div class="menu-card p-3 text-center h-100 d-flex flex-column justify-content-between">
+            <div>
+              <div class="fs-3 mb-2">🥓</div>
+              <h4 class="h6 fw-bold text-light mb-1">แคบหมูซิ่ง</h4>
+              <p class="text-warning fw-bold mb-2">฿10 <small class="text-secondary fw-normal">/ถุง</small></p>
+            </div>
+            <button class="btn btn-sm btn-racing-primary w-100" onclick="addSideToCart('แคบหมูซิ่ง', 10); triggerCartEffect('แคบหมูซิ่ง');">+ สั่งซื้อ</button>
+          </div>
+        </div>
+
+        <div class="col-6 col-md-4 col-lg-2-4" data-aos="zoom-in" data-aos-delay="100">
+          <div class="menu-card p-3 text-center h-100 d-flex flex-column justify-content-between">
+            <div>
+              <div class="fs-3 mb-2">🥩</div>
+              <h4 class="h6 fw-bold text-light mb-1">แคบวัวกรอบ</h4>
+              <p class="text-warning fw-bold mb-2">฿10 <small class="text-secondary fw-normal">/ถุง</small></p>
+            </div>
+            <button class="btn btn-sm btn-racing-primary w-100" onclick="addSideToCart('แคบวัวกรอบ', 10); triggerCartEffect('แคบวัวกรอบ');">+ สั่งซื้อ</button>
+          </div>
+        </div>
+
+        <div class="col-6 col-md-4 col-lg-2-4" data-aos="zoom-in" data-aos-delay="150">
+          <div class="menu-card p-3 text-center h-100 d-flex flex-column justify-content-between">
+            <div>
+              <div class="fs-3 mb-2">🥟</div>
+              <h4 class="h6 fw-bold text-light mb-1">เกี๊ยวกรอบ</h4>
+              <p class="text-warning fw-bold mb-2">฿10 <small class="text-secondary fw-normal">/ถุง</small></p>
+            </div>
+            <button class="btn btn-sm btn-racing-primary w-100" onclick="addSideToCart('เกี๊ยวกรอบ', 10); triggerCartEffect('เกี๊ยวกรอบ');">+ สั่งซื้อ</button>
+          </div>
+        </div>
+
+        <div class="col-6 col-md-4 col-lg-2-4" data-aos="zoom-in" data-aos-delay="200">
+          <div class="menu-card p-3 text-center h-100 d-flex flex-column justify-content-between">
+            <div>
+              <div class="fs-3 mb-2">🧄</div>
+              <h4 class="h6 fw-bold text-light mb-1">กากเจียวซิ่ง</h4>
+              <p class="text-warning fw-bold mb-2">฿10 <small class="text-secondary fw-normal">/ถุง</small></p>
+            </div>
+            <button class="btn btn-sm btn-racing-primary w-100" onclick="addSideToCart('กากเจียวซิ่ง', 10); triggerCartEffect('กากเจียวซิ่ง');">+ สั่งซื้อ</button>
+          </div>
+        </div>
+
+        <div class="col-12 col-md-4 col-lg-2-4" data-aos="zoom-in" data-aos-delay="250">
+          <div class="menu-card p-3 text-center h-100 d-flex flex-column justify-content-between border-warning">
+            <div>
+              <div class="fs-3 mb-2">🥥</div>
+              <h4 class="h6 fw-bold text-light mb-1">ขนมถ้วยโบราณ</h4>
+              <p class="text-warning fw-bold mb-2">฿10 <small class="text-secondary fw-normal">/ถ้วย</small></p>
+            </div>
+            <button class="btn btn-sm btn-racing-primary w-100" onclick="addSideToCart('ขนมถ้วยโบราณ', 10); triggerCartEffect('ขนมถ้วยโบราณ');">+ สั่งซื้อ</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="py-5 overflow-hidden">
+    <div class="container">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-5" data-aos="fade-right">
+          <span class="racing-badge">ทักมาหาเราได้เลย</span>
+          <h2 class="fw-bold display-6 mb-2">อยากทานอะไรดี?<br><span class="text-warning">คุยกับ ก๋วยเตี๋ยวซิ่ง</span></h2>
+          <p class="text-secondary mb-0">สอบถามเมนูหรือสั่งเครื่องดื่มและก๋วยเตี๋ยวได้ทางช่องทางของร้าน</p>
+        </div>
+
+        <div class="col-lg-7" data-aos="fade-left">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="contact-card p-3 d-flex align-items-center h-100">
+                <div class="contact-icon-box bg-success-subtle text-success rounded-3 p-3 me-3 fs-4">
+                  <i class="fa-solid fa-phone"></i>
+                </div>
+                <div>
+                  <h4 class="h6 fw-bold text-light mb-1">โทรศัพท์</h4>
+                  <p class="text-secondary small mb-0">092-xxx-xxxx</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="contact-card p-3 d-flex align-items-center h-100">
+                <div class="contact-icon-box bg-success text-white rounded-3 p-3 me-3 fs-4">
+                  <i class="fa-brands fa-line"></i>
+                </div>
+                <div>
+                  <h4 class="h6 fw-bold text-light mb-1">LINE Official</h4>
+                  <p class="text-secondary small mb-0">@guaytiew_zing (ตัวอย่าง)</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="contact-card p-3 d-flex align-items-center h-100">
+                <div class="contact-icon-box bg-danger-subtle text-danger rounded-3 p-3 me-3 fs-4">
+                  <i class="fa-brands fa-instagram"></i>
+                </div>
+                <div>
+                  <h4 class="h6 fw-bold text-light mb-1">Instagram</h4>
+                  <p class="text-secondary small mb-0">Guay Tiew Zing</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="contact-card p-3 d-flex align-items-center h-100">
+                <div class="contact-icon-box bg-primary text-white rounded-3 p-3 me-3 fs-4">
+                  <i class="fa-brands fa-facebook-f"></i>
+                </div>
+                <div>
+                  <h4 class="h6 fw-bold text-light mb-1">Facebook</h4>
+                  <p class="text-secondary small mb-0">ก๋วยเตี๋ยวซิ่ง - Guay Tiew Zing</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <div class="row align-items-center justify-content-between text-center text-md-start g-3">
+        <div class="col-md-4">
+          <a class="text-decoration-none fw-bold fs-5 text-warning" href="#home">
+            <i class="fa-solid fa-bolt me-1"></i>ก๋วยเตี๋ยวซิ่ง
+          </a>
+        </div>
+        <div class="col-md-4 text-center text-secondary small">
+          <p class="mb-0">Freshly raced, naturally delicious. 🏎️🍜</p>
+        </div>
+        <div class="col-md-4 text-md-end text-secondary small">
+          <p class="mb-0">© 2026 ก๋วยเตี๋ยวซิ่ง</p>
+        </div>
+      </div>
+
+      <hr class="border-secondary my-3 opacity-25">
+
+      <div class="text-center text-secondary small">
+        <p class="mb-0">
+          โครงการนี้เป็นส่วนหนึ่งของวิชา Full Stack Web Development สถาบันการจัดการปัญญาภิวัฒน์ (PIM) <br>
+          <a href="https://www.pim.ac.th" target="_blank" class="text-warning text-decoration-none fw-bold">
+            <i class="fa-solid fa-graduation-cap me-1"></i>เข้าสู่เว็บไซต์ PIM (pim.ac.th)
+          </a>
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal ตะกร้าสินค้า -->
+  <div class="modal fade" id="cartModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content bg-dark text-light border-danger">
+        <div class="modal-header border-secondary">
+          <h5 class="modal-title fw-bold text-warning"><i class="fa-solid fa-cart-shopping me-2"></i>ตะกร้าสินค้าซิ่ง</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div id="cartItemsList" class="mb-3">
+            <p class="text-secondary text-center my-3">ยังไม่มีรายการในตะกร้า</p>
+          </div>
+          <div class="d-flex justify-content-between fw-bold fs-5 pt-2 border-top border-secondary">
+            <span>ราคารวมทั้งหมด:</span>
+            <span id="cartTotalPrice" class="text-warning">฿0</span>
+          </div>
+        </div>
+        <div class="modal-footer border-secondary">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ปิด</button>
+          <a href="checkout.html" class="btn btn-racing-primary">
+            <i class="fa-solid fa-credit-card me-1"></i>ไปชำระเงิน & กรอกที่อยู่
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast แจ้งเตือนเวลากดสั่งลงตะกร้า -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1080;">
+    <div id="racingToast" class="toast align-items-center text-bg-warning border-0 shadow-lg" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="d-flex">
+        <div class="toast-body fw-bold text-dark">
+          🏎️💨 ซิ่ง <span id="toastItemName" class="text-danger"></span> ลงตะกร้าแล้ว!
+        </div>
+        <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast"></button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- AOS Animation Script -->
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+  <script src="script.js"></script>
+
+  <script>
+    // เปิดใช้งาน AOS Animation เวลาเลื่อนหน้าจอ
+    AOS.init({
+      once: true,
+      offset: 60,
+      duration: 700
+    });
+
+    // ฟังก์ชันเสริมลูกเล่นตอนกดสั่งซื้อ (ตะกร้าสั่น + Toast เด้ง)
+    function triggerCartEffect(itemName) {
+      const cartBtn = document.getElementById('cartNavBtn');
+      if (cartBtn) {
+        cartBtn.classList.remove('cart-shake');
+        void cartBtn.offsetWidth; // รีเซ็ตอนิเมชั่น
+        cartBtn.classList.add('cart-shake');
+      }
+
+      const toastEl = document.getElementById('racingToast');
+      const toastName = document.getElementById('toastItemName');
+      if (toastEl && toastName) {
+        toastName.textContent = itemName;
+        const toast = bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 2200 });
+        toast.show();
+      }
+    }
+  </script>
+</body>
+</html>

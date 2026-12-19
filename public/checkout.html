@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ชำระเงินและที่อยู่จัดส่ง - ก๋วยเตี๋ยวซิ่ง</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <nav class="navbar navbar-expand-lg navbar-dark navbar-custom sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="index.html#home">
+        <i class="fa-solid fa-bolt me-2"></i>ก๋วยเตี๋ยวซิ่ง
+      </a>
+      <div class="d-flex gap-2">
+        <a href="track.html" class="btn btn-outline-warning btn-sm rounded-pill">
+          <i class="fa-solid fa-magnifying-glass-location me-1"></i>เช็กสถานะออเดอร์
+        </a>
+        <a href="index.html" class="btn btn-racing-outline btn-sm">
+          <i class="fa-solid fa-arrow-left me-1"></i>กลับหน้าหลัก
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <section class="py-5">
+    <div class="container">
+      <div class="text-center mb-5">
+        <span class="racing-badge bg-warning text-dark">CHECKOUT & DELIVERY</span>
+        <h1 class="fw-bold fs-1 mt-2">ยืนยันคำสั่งซื้อ & ที่อยู่จัดส่ง</h1>
+      </div>
+
+      <div class="row g-4 justify-content-center">
+        <!-- ฝั่งซ้าย: ฟอร์มกรอกข้อมูล -->
+        <div class="col-lg-7">
+          <div class="menu-card p-4 rounded-4 border-secondary">
+            <h3 class="h5 fw-bold text-light mb-4"><i class="fa-solid fa-address-book text-warning me-2"></i>ข้อมูลการจัดส่ง</h3>
+            
+            <form id="checkoutForm">
+              <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                  <label class="form-label text-secondary small">ชื่อ-นามสกุลผู้รับ</label>
+                  <input type="text" id="fullName" class="form-control bg-dark text-light border-secondary" placeholder="เช่น สมชาย ใจดี" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label text-secondary small">เบอร์โทรศัพท์ติดต่อ (ใช้เช็กสถานะได้)</label>
+                  <input type="tel" id="phone" class="form-control bg-dark text-light border-secondary" placeholder="0891234567" required>
+                </div>
+                <div class="col-12">
+                  <label class="form-label text-secondary small">ที่อยู่จัดส่ง (บ้านเลขที่, ถนน, แขวง/ตำบล)</label>
+                  <textarea id="address" class="form-control bg-dark text-light border-secondary" rows="3" placeholder="ระบุที่อยู่ให้ชัดเจนเพื่อให้เรือซิ่งส่งด่วนได้ทันเวลา" required></textarea>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label text-secondary small">เขต/อำเภอ</label>
+                  <input type="text" id="district" class="form-control bg-dark text-light border-secondary" placeholder="เช่น ปากเกร็ด" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label text-secondary small">รหัสไปรษณีย์</label>
+                  <input type="text" id="postalCode" class="form-control bg-dark text-light border-secondary" placeholder="11120" required>
+                </div>
+              </div>
+
+              <h3 class="h5 fw-bold text-light mb-3 pt-3 border-top border-secondary"><i class="fa-solid fa-wallet text-warning me-2"></i>วิธีชำระเงิน</h3>
+              
+              <div class="mb-4">
+                <div class="form-check mb-2 p-3 bg-dark border border-secondary rounded-3">
+                  <input class="form-check-input" type="radio" name="paymentMethod" id="qrPromptPay" value="QR PromptPay" checked onclick="togglePayment(true)">
+                  <label class="form-check-label text-light fw-bold w-100" for="qrPromptPay" style="cursor: pointer;">
+                    <i class="fa-solid fa-qrcode text-warning me-2"></i> สแกนจ่ายผ่าน QR PromptPay (สปีดโอนไว)
+                  </label>
+                </div>
+
+                <div id="qrContainer" class="p-4 bg-black rounded-3 border border-warning text-center my-3 shadow-lg">
+                  <p class="text-warning fw-bold mb-2"><i class="fa-solid fa-mobile-screen-button me-1"></i> สแกนเพื่อชำระเงินผ่านแอปธนาคาร</p>
+                  <div class="p-2 d-inline-block bg-white rounded-3 shadow mb-2">
+                    <img src="qr-code.jpg" alt="QR Code ก๋วยเตี๋ยวซิ่ง" class="img-fluid rounded-3" style="max-width: 180px;">
+                  </div>
+                  <p class="text-secondary small mb-0">ชื่อบัญชี: บจก. ก๋วยเตี๋ยวซิ่งสายสปีด</p>
+                </div>
+
+                <div class="form-check p-3 bg-dark border border-secondary rounded-3 mt-2">
+                  <input class="form-check-input" type="radio" name="paymentMethod" id="cashOnDelivery" value="Cash on Delivery" onclick="togglePayment(false)">
+                  <label class="form-check-label text-light fw-bold w-100" for="cashOnDelivery" style="cursor: pointer;">
+                    <i class="fa-solid fa-money-bill-wave text-success me-2"></i> เก็บเงินปลายทาง (ตอนรับชามซิ่ง)
+                  </label>
+                </div>
+              </div>
+
+              <button type="submit" id="submitBtn" class="btn btn-racing-primary w-100 py-3 fw-bold fs-5">
+                <i class="fa-solid fa-paper-plane me-2"></i>ยืนยันการสั่งซื้อซิ่งด่วน
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- ฝั่งขวา: สรุปรายการในตะกร้า -->
+        <div class="col-lg-5">
+          <div class="menu-card p-4 rounded-4 border-warning">
+            <h3 class="h5 fw-bold text-warning mb-3"><i class="fa-solid fa-receipt me-2"></i>สรุปรายการสั่งซิ่ง</h3>
+            <div id="checkoutItemsList" class="mb-3"></div>
+            <div class="d-flex justify-content-between fw-bold fs-4 pt-3 border-top border-secondary">
+              <span>ยอดชำระสุทธิ:</span>
+              <span id="checkoutTotal" class="text-warning">฿0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const API_URL = 'http://localhost:5000/api';
+    let cart = JSON.parse(localStorage.getItem('guaytiew_cart')) || [];
+    let totalAmount = 0;
+
+    function renderCheckoutSummary() {
+      const listEl = document.getElementById('checkoutItemsList');
+      const totalEl = document.getElementById('checkoutTotal');
+
+      if (cart.length === 0) {
+        listEl.innerHTML = `<p class="text-danger text-center py-3">ไม่มีสินค้าในตะกร้า กรุณากลับไปเลือกเมนูก่อน</p>`;
+        document.getElementById('submitBtn').disabled = true;
+        return;
+      }
+
+      let html = '<ul class="list-group list-group-flush bg-transparent">';
+      totalAmount = 0;
+      cart.forEach(item => {
+        totalAmount += item.price;
+        html += `
+          <li class="list-group-item bg-transparent text-light border-secondary d-flex justify-content-between px-0">
+            <span>${item.name}</span>
+            <span class="text-warning fw-bold">฿${item.price}</span>
+          </li>
+        `;
+      });
+      html += '</ul>';
+      listEl.innerHTML = html;
+      totalEl.innerText = `฿${totalAmount}`;
+    }
+
+    function togglePayment(showQR) {
+      document.getElementById('qrContainer').style.display = showQR ? 'block' : 'none';
+    }
+
+    document.getElementById('checkoutForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-2"></i>กำลังส่งออเดอร์เข้าครัวซิ่ง...';
+
+      const payload = {
+        customer: {
+          fullName: document.getElementById('fullName').value,
+          phone: document.getElementById('phone').value,
+          address: document.getElementById('address').value,
+          district: document.getElementById('district').value,
+          postalCode: document.getElementById('postalCode').value
+        },
+        items: cart,
+        totalPrice: totalAmount,
+        paymentMethod: document.querySelector('input[name="paymentMethod"]:checked').value
+      };
+
+      try {
+        const res = await fetch(`${API_URL}/orders`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+
+        if (res.ok) {
+          // ล้างตะกร้าและพาลูกค้าไปหน้าติดตามออเดอร์พร้อมรหัสออเดอร์
+          localStorage.removeItem('guaytiew_cart');
+          alert(`สั่งซื้อสำเร็จ! รหัสออเดอร์ของคุณคือ: ${data.order.orderCode}`);
+          window.location.href = `track.html?code=${data.order.orderCode}`;
+        } else {
+          alert(data.message || 'เกิดข้อผิดพลาด');
+          btn.disabled = false;
+        }
+      } catch (err) {
+        alert('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์หลังบ้านได้ (ตรวจสอบว่าเปิด node server.js หรือยัง)');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-paper-plane me-2"></i>ยืนยันการสั่งซื้อซิ่งด่วน';
+      }
+    });
+
+    renderCheckoutSummary();
+  </script>
+</body>
+</html>

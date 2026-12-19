@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ติดตามสถานะออเดอร์ - ก๋วยเตี๋ยวซิ่ง</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <nav class="navbar navbar-expand-lg navbar-dark navbar-custom sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="index.html">
+        <i class="fa-solid fa-bolt me-2"></i>ก๋วยเตี๋ยวซิ่ง
+      </a>
+      <div class="d-flex gap-2">
+        <a href="admin.html" class="btn btn-outline-secondary btn-sm rounded-pill">สำหรับแอดมิน</a>
+        <a href="index.html" class="btn btn-racing-outline btn-sm">กลับหน้าหลัก</a>
+      </div>
+    </div>
+  </nav>
+
+  <section class="py-5">
+    <div class="container" style="max-width: 800px;">
+      <div class="text-center mb-4">
+        <span class="racing-badge">LIVE ORDER TRACKING</span>
+        <h1 class="fw-bold fs-2 mt-2">ติดตามความเร็วชามซิ่งของคุณ</h1>
+        <p class="text-secondary">กรอกรหัสออเดอร์ (เช่น GTZ-1234) หรือ เบอร์โทรศัพท์ที่ใช้สั่งซื้อ</p>
+      </div>
+
+      <!-- ช่องค้นหา -->
+      <div class="menu-card p-4 mb-4">
+        <form id="trackForm" class="d-flex gap-2">
+          <input type="text" id="searchInput" class="form-control bg-dark text-light border-secondary form-control-lg" placeholder="รหัสออเดอร์ หรือ เบอร์โทรศัพท์..." required>
+          <button type="submit" class="btn btn-racing-primary px-4">
+            <i class="fa-solid fa-magnifying-glass me-1"></i> ค้นหา
+          </button>
+        </form>
+      </div>
+
+      <!-- แสดงผลออเดอร์ -->
+      <div id="orderResultArea"></div>
+    </div>
+  </section>
+
+  <script>
+    const API_URL = 'http://localhost:5000/api';
+
+    function getStatusBadge(status) {
+      const map = {
+        'รอรับออเดอร์': 'bg-secondary',
+        'กำลังปรุงซุปซิ่ง': 'bg-warning text-dark',
+        'เรือซิ่งกำลังจัดส่ง': 'bg-info text-dark',
+        'จัดส่งสำเร็จ': 'bg-success',
+        'ยกเลิก': 'bg-danger'
+      };
+      return map[status] || 'bg-secondary';
+    }
+
+    async function searchOrder(keyword) {
+      const resultArea = document.getElementById('orderResultArea');
+      resultArea.innerHTML = '<p class="text-center text-warning"><i class="fa-solid fa-spinner fa-spin me-2"></i>กำลังค้นหาข้อมูล...</p>';
+
+      try {
+        const res = await fetch(`${API_URL}/orders/track/${encodeURIComponent(keyword)}`);
+        const orders = await res.json();
+
+        if (!orders || orders.length === 0) {
+          resultArea.innerHTML = `
+            <div class="alert alert-dark border-danger text-center text-light">
+              ไม่พบคำสั่งซื้อที่ตรงกับ <strong>"${keyword}"</strong> กรุณาตรวจสอบรหัสออเดอร์หรือเบอร์โทรอีกครั้ง
+            </div>`;
+          return;
+        }
+
+        resultArea.innerHTML = orders.map(order => `
+          <div class="menu-card p-4 mb-3 border-warning">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 pb-3 border-bottom border-secondary">
+              <div>
+                <span class="text-secondary small">รหัสคำสั่งซื้อ</span>
+                <h3 class="h4 fw-bold text-warning mb-0">${order.orderCode}</h3>
+                <small class="text-secondary">สั่งเมื่อ: ${new Date(order.createdAt).toLocaleString('th-TH')}</small>
+              </div>
+              <div class="text-end">
+                <span class="badge ${getStatusBadge(order.status)} fs-6 px-3 py-2 rounded-pill">
+                  <i class="fa-solid fa-bolt me-1"></i>${order.status}
+                </span>
+              </div>
+            </div>
+
+            <div class="my-3">
+              <h5 class="h6 text-light fw-bold">รายการอาหาร:</h5>
+              <ul class="list-unstyled text-secondary mb-0">
+                ${order.items.map(i => `<li class="d-flex justify-content-between"><span>• ${i.name}</span><span class="text-light">฿${i.price}</span></li>`).join('')}
+              </ul>
+            </div>
+
+            <div class="pt-3 border-top border-secondary d-flex justify-content-between align-items-center flex-wrap">
+              <div class="small text-secondary">
+                <div><strong>ผู้รับ:</strong> ${order.customer.fullName} (${order.customer.phone})</div>
+                <div><strong>ที่อยู่:</strong> ${order.customer.address} ${order.customer.district} ${order.customer.postalCode}</div>
+                <div><strong>ชำระเงิน:</strong> ${order.paymentMethod}</div>
+              </div>
+              <div class="text-end mt-2 mt-md-0">
+                <span class="text-secondary small">ยอดรวมทั้งหมด</span>
+                <div class="fs-4 fw-bold text-warning">฿${order.totalPrice}</div>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      } catch (err) {
+        resultArea.innerHTML = `<div class="alert alert-danger">เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กรุณาเปิด Backend (node server.js)</div>`;
+      }
+    }
+
+    document.getElementById('trackForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const kw = document.getElementById('searchInput').value;
+      searchOrder(kw);
+    });
+
+    // หากลิงก์มาจากหน้า checkout (?code=GTZ-XXXX) ให้ค้นหาให้อัตโนมัติ
+    const urlParams = new URLSearchParams(window.location.search);
+    const autoCode = urlParams.get('code');
+    if (autoCode) {
+      document.getElementById('searchInput').value = autoCode;
+      searchOrder(autoCode);
+    }
+  </script>
+</body>
+</html>
