@@ -67,3 +67,46 @@ function removeItem(index) {
 
 // โหลดตะกร้าทันทีเมื่อเปิดหน้าเว็บ
 document.addEventListener('DOMContentLoaded', updateCartUI);
+// ==================== ระบบตรวจสอบสถานะล็อกอิน ====================
+async function checkAuthStatus() {
+  const authArea = document.getElementById('authNavArea');
+  if (!authArea) return;
+
+  try {
+    const res = await fetch('/api/me');
+    if (res.ok) {
+      const data = await res.json();
+      const user = data.user;
+
+      let adminBtn = '';
+      if (user.role === 'admin') {
+        adminBtn = `
+          <a href="admin.html" class="btn btn-danger btn-sm rounded-pill px-3 me-1">
+            <i class="fa-solid fa-gauge-high me-1"></i>Admin
+          </a>
+        `;
+      }
+
+      authArea.innerHTML = `
+        <div class="d-flex align-items-center gap-2">
+          ${adminBtn}
+          <span class="text-warning fw-bold small">
+            <i class="fa-solid fa-user-circle me-1"></i>${user.username}
+          </span>
+          <button onclick="logoutUser()" class="btn btn-outline-danger btn-sm rounded-pill px-3">
+            ออกจากระบบ
+          </button>
+        </div>
+      `;
+    }
+  } catch (err) {
+    console.log('ยังไม่ได้เข้าสู่ระบบ');
+  }
+}
+
+async function logoutUser() {
+  await fetch('/api/logout', { method: 'POST' });
+  window.location.reload();
+}
+
+document.addEventListener('DOMContentLoaded', checkAuthStatus);

@@ -1,16 +1,157 @@
 require('dotenv').config();
 const express = require('express');
 const mongoose = require('mongoose');
+const bcrypt = require('bcryptjs');
+const session = require('express-session');
 const cors = require('cors');
+const User = require('./model/user');
 
 const app = express();
+
+// 1. ตั้งค่า Middleware พื้นฐาน (วางไว้บนสุดก่อน API)
 app.use(cors());
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use(session({
+  secret: process.env.SESSION_SECRET || 'nongboss-secret-key-change-me',
+  resave: false,
+  saveUninitialized: false,
+  cookie: { httpOnly: true, maxAge: 1000 * 60 * 60 * 24 } // 24 ชม.
+}));
+
+// 2. เชื่อมต่อ MongoDB Atlas (รองรับทั้งชื่อ MONGO_URI และ MONGODB_URI ในไฟล์ .env)
+let isMongoConnected = false;
+let mockOrders = [];
+const mongoUri = process.env.MONGO_URI || process.env.MONGODB_URI;
+
+mongoose.connect(mongoUri)
+  .then(async () => {
+    isMongoConnected = true;
+    console.log('✅ เชื่อมต่อ MongoDB Atlas สำเร็จ!');
+
+    // สร้างบัญชี Admin เริ่มต้นอัตโนมัติถ้ายังไม่มีในฐานข้อมูล
+    const adminExists = await User.findOne({ username: 'admin' });
+    if (!adminExists) {
+      const hashedPassword = await bcrypt.hash('admin1234', 10);
+      await User.create({
+        username: 'admin',
+        password: hashedPassword,
+        role: 'admin'
+      });
+      console.log('👑 สร้างบัญชี Admin เริ่มต้นแล้ว (admin / admin1234)');
+    }
+  })
+  .catch((err) => {
+    console.warn('⚠️ ยังไม่ได้เชื่อมต่อ MongoDB (กำลังรันโหมดจำลองข้อมูลชั่วคราว):', err.message);
+  });
+
+// 3. Middleware ตรวจสอบสิทธิ์
+function requireAuth(req, res, next) {
+  if (!req.session.user) {
+    return res.status(401).json({ error: 'กรุณาเข้าสู่ระบบก่อน' });
+  }
+  next();
+}
+
+function requireAdmin(req, res, next) {
+  if (!req.session.user || req.session.user.role !== 'admin') {
+    return res.status(403).json({ error: 'เฉพาะผู้ดูแลระบบ (Admin) เท่านั้น' });
+  }
+  next();
+}
+
+// ป้องกันการเข้าหน้า admin.html โดยตรง (ต้องอยู่ก่อน express.static)
+app.get('/admin.html', (req, res, next) => {
+  if (!req.session.user || req.session.user.role !== 'admin') {
+    return res.redirect('/admin-login.html');
+  }
+  next();
+});
+
+// เปิดให้เข้าถึงไฟล์หน้าเว็บในโฟลเดอร์ public
 app.use(express.static('public'));
 
-// 1. โครงสร้างข้อมูลออเดอร์ (MongoDB Schema)
+// ==================== API ระบบสมาชิก (Auth) ====================
+
+// สมัครสมาชิก (User ทั่วไป)
+app.post('/api/register', async (req, res) => {
+  try {
+    const { username, password } = req.body;
+    if (!username || !password || password.length < 4) {
+      return res.status(400).json({ error: 'กรุณากรอกชื่อผู้ใช้และรหัสผ่านอย่างน้อย 4 ตัวอักษร' });
+    }
+
+    const existingUser = await User.findOne({ username });
+    if (existingUser) {
+      return res.status(409).json({ error: 'ชื่อผู้ใช้นี้ถูกใช้งานแล้ว' });
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+    await User.create({
+      username,
+      password: hashedPassword,
+      role: 'user'
+    });
+
+    res.status(201).json({ message: 'สมัครสมาชิกสำเร็จ' });
+  } catch (err) {
+    res.status(500).json({ error: 'เกิดข้อผิดพลาดในการสมัครสมาชิก' });
+  }
+});
+
+// เข้าสู่ระบบ (User ทั่วไป)
+app.post('/api/login', async (req, res) => {
+  try {
+    const { username, password } = req.body;
+    const user = await User.findOne({ username });
+
+    if (!user || !(await bcrypt.compare(password, user.password))) {
+      return res.status(401).json({ error: 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง' });
+    }
+
+    req.session.user = { id: user._id, username: user.username, role: user.role };
+    res.json({ message: 'เข้าสู่ระบบสำเร็จ', user: req.session.user });
+  } catch (err) {
+    res.status(500).json({ error: 'เกิดข้อผิดพลาดในการเข้าสู่ระบบ' });
+  }
+});
+
+// เข้าสู่ระบบ (เฉพาะ Admin)
+app.post('/api/admin/login', async (req, res) => {
+  try {
+    const { username, password } = req.body;
+    const admin = await User.findOne({ username, role: 'admin' });
+
+    if (!admin || !(await bcrypt.compare(password, admin.password))) {
+      return res.status(401).json({ error: 'ชื่อผู้ใช้หรือรหัสผ่าน Admin ไม่ถูกต้อง' });
+    }
+
+    req.session.user = { id: admin._id, username: admin.username, role: admin.role };
+    res.json({ message: 'เข้าสู่ระบบ Admin สำเร็จ', user: req.session.user });
+  } catch (err) {
+    res.status(500).json({ error: 'เกิดข้อผิดพลาดในการเข้าสู่ระบบ' });
+  }
+});
+
+// ตรวจสอบสถานะการล็อกอิน
+app.get('/api/me', (req, res) => {
+  if (!req.session.user) {
+    return res.status(401).json({ loggedIn: false });
+  }
+  res.json({ loggedIn: true, user: req.session.user });
+});
+
+// ออกจากระบบ
+app.post('/api/logout', (req, res) => {
+  req.session.destroy(() => {
+    res.json({ message: 'ออกจากระบบเรียบร้อย' });
+  });
+});
+
+// ==================== โครงสร้างข้อมูลออเดอร์ ====================
+
 const orderSchema = new mongoose.Schema({
-  orderCode: { type: String, required: true, unique: true }, // รหัสออเดอร์ เช่น GTZ-1042
+  orderCode: { type: String, required: true, unique: true },
   customer: {
     fullName: { type: String, required: true },
     phone: { type: String, required: true },
@@ -36,28 +177,14 @@ const orderSchema = new mongoose.Schema({
 
 const Order = mongoose.model('Order', orderSchema);
 
-// 2. เชื่อมต่อ MongoDB (พร้อมระบบสำรองในหน่วยความจำกรณีเทสต์ก่อนต่อ DB)
-let isMongoConnected = false;
-let mockOrders = [];
-
-mongoose.connect(process.env.MONGODB_URI)
-  .then(() => {
-    isMongoConnected = true;
-    console.log('✅ เชื่อมต่อ MongoDB สำเร็จ!');
-  })
-  .catch((err) => {
-    console.warn('⚠️ ยังไม่ได้เชื่อมต่อ MongoDB (กำลังรันโหมดจำลองข้อมูลชั่วคราว):', err.message);
-  });
-
-// ฟังก์ชันสุ่มรหัสออเดอร์สั้นๆ จำง่าย
 function generateOrderCode() {
   const randomNum = Math.floor(1000 + Math.random() * 9000);
   return `GTZ-${randomNum}`;
 }
 
-// ==================== API ENDPOINTS ====================
+// ==================== API ออเดอร์ ====================
 
-// [ลูกค้า] สร้างคำสั่งซื้อใหม่ (POST /api/orders)
+// [ลูกค้า] สร้างคำสั่งซื้อใหม่
 app.post('/api/orders', async (req, res) => {
   try {
     const { customer, items, totalPrice, paymentMethod } = req.body;
@@ -89,7 +216,7 @@ app.post('/api/orders', async (req, res) => {
   }
 });
 
-// [ลูกค้า] ค้นหาออเดอร์ด้วยรหัสออเดอร์ หรือ เบอร์โทรศัพท์ (GET /api/orders/track/:keyword)
+// [ลูกค้า] ค้นหาออเดอร์
 app.get('/api/orders/track/:keyword', async (req, res) => {
   try {
     const keyword = req.params.keyword.trim().toUpperCase();
@@ -112,8 +239,8 @@ app.get('/api/orders/track/:keyword', async (req, res) => {
   }
 });
 
-// [แอดมิน] ดึงรายการออเดอร์ทั้งหมด (GET /api/admin/orders)
-app.get('/api/admin/orders', async (req, res) => {
+// [แอดมิน] ดึงรายการออเดอร์ทั้งหมด (ล็อกสิทธิ์เฉพาะ Admin)
+app.get('/api/admin/orders', requireAdmin, async (req, res) => {
   try {
     if (isMongoConnected) {
       const orders = await Order.find().sort({ createdAt: -1 });
@@ -126,8 +253,8 @@ app.get('/api/admin/orders', async (req, res) => {
   }
 });
 
-// [แอดมิน] อัปเดตสถานะออเดอร์ (PATCH /api/admin/orders/:id/status)
-app.patch('/api/admin/orders/:id/status', async (req, res) => {
+// [แอดมิน] อัปเดตสถานะออเดอร์ (ล็อกสิทธิ์เฉพาะ Admin)
+app.patch('/api/admin/orders/:id/status', requireAdmin, async (req, res) => {
   try {
     const { status } = req.body;
     const { id } = req.params;

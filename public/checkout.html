@@ -189,7 +189,19 @@
         btn.innerHTML = '<i class="fa-solid fa-paper-plane me-2"></i>ยืนยันการสั่งซื้อซิ่งด่วน';
       }
     });
-
+    // บังคับล็อกอินก่อนชำระเงิน
+    async function checkLoginBeforeCheckout() {
+      try {
+        const res = await fetch('/api/me');
+        if (!res.ok) {
+          alert('กรุณาเข้าสู่ระบบก่อนทำการสั่งซื้อครับ');
+          window.location.href = 'login.html';
+        }
+      } catch (err) {
+        console.error('ไม่สามารถตรวจสอบสถานะล็อกอินได้');
+      }
+    }
+    checkLoginBeforeCheckout();
     renderCheckoutSummary();
   </script>
 </body>

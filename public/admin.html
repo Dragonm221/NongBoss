@@ -12,17 +12,15 @@
 <body>
 
   <nav class="navbar navbar-expand-lg navbar-dark navbar-custom sticky-top">
-    <div class="container-fluid px-4">
-      <a class="navbar-brand" href="index.html">
-        <i class="fa-solid fa-gauge-high me-2 text-danger"></i>ก๋วยเตี๋ยวซิ่ง <span class="badge bg-danger fs-6">ADMIN</span>
-      </a>
       <div class="d-flex gap-2">
         <button onclick="loadAdminOrders()" class="btn btn-warning btn-sm fw-bold rounded-pill">
           <i class="fa-solid fa-rotate me-1"></i>รีเฟรชข้อมูล
         </button>
         <a href="index.html" class="btn btn-racing-outline btn-sm">หน้าร้านลูกค้า</a>
+        <button onclick="adminLogout()" class="btn btn-danger btn-sm rounded-pill px-3">
+          <i class="fa-solid fa-right-from-bracket me-1"></i>ออกจากระบบ
+        </button>
       </div>
-    </div>
   </nav>
 
   <section class="py-4">
@@ -75,6 +73,10 @@
 
   <script>
     const API_URL = 'http://localhost:5000/api';
+    async function adminLogout() {
+      await fetch('/api/logout', { method: 'POST' });
+      window.location.href = 'admin-login.html';
+    }
 
     async function loadAdminOrders() {
       const tbody = document.getElementById('adminOrdersTable');
@@ -138,6 +140,7 @@
     async function updateOrderStatus(orderId, newStatus) {
       try {
         const res = await fetch(`${API_URL}/admin/orders/${orderId}/status`, {
+          
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ status: newStatus })
@@ -146,6 +149,10 @@
           loadAdminOrders();
         } else {
           alert('อัปเดตสถานะไม่สำเร็จ');
+        }
+        if (res.status === 401 || res.status === 403) {
+          window.location.href = 'admin-login.html';
+          return;
         }
       } catch (err) {
         alert('เกิดข้อผิดพลาดในการเชื่อมต่อเซิร์ฟเวอร์');
