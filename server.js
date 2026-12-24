@@ -275,6 +275,7 @@ app.patch('/api/admin/orders/:id/status', requireAdmin, async (req, res) => {
   }
 });
 
+<<<<<<< HEAD
 
 // [แอดมิน] แก้ไขข้อมูลออเดอร์ทั้งชุดด้วย PUT + Path Parameter (:id) และ req.body
 app.put('/api/admin/orders/:id', requireAdmin, async (req, res) => {
@@ -321,6 +322,8 @@ app.delete('/api/admin/orders/:id', requireAdmin, async (req, res) => {
   }
 });
 
+=======
+>>>>>>> 33ce848e80381d5b53e10883d27afc2ecae97d4c
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
   console.log(`🚀 เซิร์ฟเวอร์ ก๋วยเตี๋ยวซิ่ง รันอยู่ที่ http://localhost:${PORT}`);

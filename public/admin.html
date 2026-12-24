@@ -129,6 +129,7 @@
               <select class="form-select form-select-sm bg-dark text-light border-warning" onchange="updateOrderStatus('${order._id}', this.value)">
                 ${statuses.map(st => `<option value="${st}" ${order.status === st ? 'selected' : ''}>${st}</option>`).join('')}
               </select>
+<<<<<<< HEAD
               <div class="d-flex gap-1 mt-2">
                 <button class="btn btn-sm btn-outline-info" onclick="editOrder('${order._id}', '${encodeURIComponent(JSON.stringify(order))}')">
                   <i class="fa-solid fa-pen"></i> แก้ไข
@@ -137,6 +138,8 @@
                   <i class="fa-solid fa-trash"></i> ลบ
                 </button>
               </div>
+=======
+>>>>>>> 33ce848e80381d5b53e10883d27afc2ecae97d4c
             </td>
           </tr>
         `).join('');
@@ -168,6 +171,7 @@
     }
 
     loadAdminOrders();
+<<<<<<< HEAD
   
     async function editOrder(id, encodedOrder) {
       const order = JSON.parse(decodeURIComponent(encodedOrder));
@@ -213,6 +217,8 @@
       }
     }
 
+=======
+>>>>>>> 33ce848e80381d5b53e10883d27afc2ecae97d4c
   </script>
 </body>
 </html>
