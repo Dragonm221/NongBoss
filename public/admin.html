@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - ระบบจัดการออเดอร์ก๋วยเตี๋ยวซิ่ง</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <nav class="navbar navbar-expand-lg navbar-dark navbar-custom sticky-top">
+      <div class="d-flex gap-2">
+        <button onclick="loadAdminOrders()" class="btn btn-warning btn-sm fw-bold rounded-pill">
+          <i class="fa-solid fa-rotate me-1"></i>รีเฟรชข้อมูล
+        </button>
+        <a href="index.html" class="btn btn-racing-outline btn-sm">หน้าร้านลูกค้า</a>
+        <button onclick="adminLogout()" class="btn btn-danger btn-sm rounded-pill px-3">
+          <i class="fa-solid fa-right-from-bracket me-1"></i>ออกจากระบบ
+        </button>
+      </div>
+  </nav>
+
+  <section class="py-4">
+    <div class="container-fluid px-4">
+      <!-- สรุปภาพรวม -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-4">
+          <div class="menu-card p-3 border-warning">
+            <div class="text-secondary small">จำนวนออเดอร์ทั้งหมด</div>
+            <div class="fs-2 fw-bold text-light" id="statTotalOrders">0</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="menu-card p-3 border-danger">
+            <div class="text-secondary small">ออเดอร์ที่กำลังดำเนินการ</div>
+            <div class="fs-2 fw-bold text-warning" id="statActiveOrders">0</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="menu-card p-3 border-success">
+            <div class="text-secondary small">ยอดขายรวม (ไม่รวมยกเลิก)</div>
+            <div class="fs-2 fw-bold text-success" id="statRevenue">฿0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ตารางจัดการออเดอร์ -->
+      <div class="menu-card p-4">
+        <h2 class="h4 fw-bold text-warning mb-3"><i class="fa-solid fa-list-check me-2"></i>รายการออเดอร์ลูกค้าทั้งหมด</h2>
+        <div class="table-responsive">
+          <table class="table table-dark table-hover align-middle border-secondary">
+            <thead>
+              <tr class="text-warning">
+                <th>รหัส / เวลา</th>
+                <th>ข้อมูลลูกค้า & ที่อยู่จัดส่ง</th>
+                <th>รายการที่สั่ง</th>
+                <th>ยอดรวม / การชำระ</th>
+                <th>สถานะปัจจุบัน</th>
+                <th>เปลี่ยนสถานะ (แอดมิน)</th>
+              </tr>
+            </thead>
+            <tbody id="adminOrdersTable">
+              <tr><td colspan="6" class="text-center text-secondary py-4">กำลังโหลดข้อมูลออเดอร์...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const API_URL = 'http://localhost:5000/api';
+    async function adminLogout() {
+      await fetch('/api/logout', { method: 'POST' });
+      window.location.href = 'admin-login.html';
+    }
+
+    async function loadAdminOrders() {
+      const tbody = document.getElementById('adminOrdersTable');
+      try {
+        const res = await fetch(`${API_URL}/admin/orders`);
+        const orders = await res.json();
+
+        // คำนวณสถิติ
+        document.getElementById('statTotalOrders').innerText = orders.length;
+        const activeCount = orders.filter(o => !['จัดส่งสำเร็จ', 'ยกเลิก'].includes(o.status)).length;
+        document.getElementById('statActiveOrders').innerText = activeCount;
+        const revenue = orders
+          .filter(o => o.status !== 'ยกเลิก')
+          .reduce((sum, o) => sum + o.totalPrice, 0);
+        document.getElementById('statRevenue').innerText = `฿${revenue.toLocaleString()}`;
+
+        if (orders.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" class="text-center text-secondary py-4">ยังไม่มีออเดอร์เข้ามาในระบบ</td></tr>`;
+          return;
+        }
+
+        const statuses = ['รอรับออเดอร์', 'กำลังปรุงซุปซิ่ง', 'เรือซิ่งกำลังจัดส่ง', 'จัดส่งสำเร็จ', 'ยกเลิก'];
+
+        tbody.innerHTML = orders.map(order => `
+          <tr>
+            <td>
+              <span class="fw-bold text-warning">${order.orderCode}</span><br>
+              <small class="text-secondary">${new Date(order.createdAt).toLocaleString('th-TH')}</small>
+            </td>
+            <td>
+              <div class="fw-bold">${order.customer.fullName}</div>
+              <div class="small text-info"><i class="fa-solid fa-phone me-1"></i>${order.customer.phone}</div>
+              <div class="small text-secondary">${order.customer.address} ${order.customer.district} ${order.customer.postalCode}</div>
+            </td>
+            <td>
+              <ul class="list-unstyled mb-0 small">
+                ${order.items.map(i => `<li>• ${i.name} (฿${i.price})</li>`).join('')}
+              </ul>
+            </td>
+            <td>
+              <div class="fw-bold text-warning fs-5">฿${order.totalPrice}</div>
+              <span class="badge bg-secondary">${order.paymentMethod}</span>
+            </td>
+            <td>
+              <span class="badge ${order.status === 'จัดส่งสำเร็จ' ? 'bg-success' : order.status === 'ยกเลิก' ? 'bg-danger' : 'bg-warning text-dark'} fs-6">
+                ${order.status}
+              </span>
+            </td>
+            <td>
+              <select class="form-select form-select-sm bg-dark text-light border-warning" onchange="updateOrderStatus('${order._id}', this.value)">
+                ${statuses.map(st => `<option value="${st}" ${order.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+              </select>
+              <div class="d-flex gap-1 mt-2">
+                <button class="btn btn-sm btn-outline-info" onclick="editOrder('${order._id}', '${encodeURIComponent(JSON.stringify(order))}')">
+                  <i class="fa-solid fa-pen"></i> แก้ไข
+                </button>
+                <button class="btn btn-sm btn-outline-danger" onclick="deleteOrder('${order._id}', '${order.orderCode}')">
+                  <i class="fa-solid fa-trash"></i> ลบ
+                </button>
+              </div>
+            </td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center text-danger py-4">ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์หลังบ้านได้ (กรุณารัน node server.js)</td></tr>`;
+      }
+    }
+
+    async function updateOrderStatus(orderId, newStatus) {
+      try {
+        const res = await fetch(`${API_URL}/admin/orders/${orderId}/status`, {
+          
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: newStatus })
+        });
+        if (res.ok) {
+          loadAdminOrders();
+        } else {
+          alert('อัปเดตสถานะไม่สำเร็จ');
+        }
+        if (res.status === 401 || res.status === 403) {
+          window.location.href = 'admin-login.html';
+          return;
+        }
+      } catch (err) {
+        alert('เกิดข้อผิดพลาดในการเชื่อมต่อเซิร์ฟเวอร์');
+      }
+    }
+
+    loadAdminOrders();
+  
+    async function editOrder(id, encodedOrder) {
+      const order = JSON.parse(decodeURIComponent(encodedOrder));
+      const newAddress = prompt('แก้ไขที่อยู่จัดส่ง:', order.customer.address);
+      if (newAddress === null) return;
+      const newStatus = prompt('สถานะ (รอรับออเดอร์ / กำลังปรุงซุปซิ่ง / เรือซิ่งกำลังจัดส่ง / จัดส่งสำเร็จ / ยกเลิก):', order.status) || order.status;
+
+      try {
+        const res = await fetch(`${API_URL}/admin/orders/${encodeURIComponent(id)}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            customer: { ...order.customer, address: newAddress },
+            items: order.items,
+            totalPrice: order.totalPrice,
+            paymentMethod: order.paymentMethod,
+            status: newStatus
+          })
+        });
+        if (res.ok) {
+          loadAdminOrders();
+        } else {
+          alert('แก้ไขข้อมูลออเดอร์ไม่สำเร็จ');
+        }
+      } catch (err) {
+        alert('เกิดข้อผิดพลาดในการเชื่อมต่อเซิร์ฟเวอร์');
+      }
+    }
+
+    async function deleteOrder(id, orderCode) {
+      if (!confirm(`ยืนยันลบออเดอร์ ${orderCode} ถาวร?`)) return;
+      try {
+        const res = await fetch(`${API_URL}/admin/orders/${encodeURIComponent(id)}`, {
+          method: 'DELETE'
+        });
+        if (res.ok) {
+          loadAdminOrders();
+        } else {
+          alert('ลบออเดอร์ไม่สำเร็จ');
+        }
+      } catch (err) {
+        alert('เกิดข้อผิดพลาดในการเชื่อมต่อเซิร์ฟเวอร์');
+      }
+    }
+
+  </script>
+</body>
+</html>
